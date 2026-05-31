@@ -1,0 +1,159 @@
+@baseUrl = http://localhost:5209
+
+### 0. Сбросить демо-данные в базе
+# Запускать этот запрос перед повторной проверкой сценария.
+
+POST {{baseUrl}}/api/dev/reset-demo-data
+Content-Type: application/json
+
+{}
+
+### 1. Проверить, что API работает
+GET {{baseUrl}}/
+Accept: application/json
+
+### 2. Проверить клиента Basic
+GET {{baseUrl}}/api/clients/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1
+Accept: application/json
+
+### 3. Проверить клиента Plus
+GET {{baseUrl}}/api/clients/bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2
+Accept: application/json
+
+### 4. Проверить тренера
+GET {{baseUrl}}/api/coaches/cccccccc-cccc-cccc-cccc-ccccccccccc1
+Accept: application/json
+
+### 5. Проверить тарифы
+GET {{baseUrl}}/api/subscription-plans
+Accept: application/json
+
+### 6. Проверить договор Basic до check-in: RemainingVisits = 12
+GET {{baseUrl}}/api/contracts/eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1
+Accept: application/json
+
+### 7. Check-in клиента Basic: RemainingVisits станет 11
+POST {{baseUrl}}/api/visits/check-in
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-CLIENT-001"
+}
+
+### 8. Проверить договор Basic после check-in: RemainingVisits = 11
+GET {{baseUrl}}/api/contracts/eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1
+Accept: application/json
+
+### 9. Повторный check-in клиента Basic без checkout: ожидаемый 400
+POST {{baseUrl}}/api/visits/check-in
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-CLIENT-001"
+}
+
+### 10. Checkout клиента Basic
+POST {{baseUrl}}/api/visits/checkout
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-CLIENT-001"
+}
+
+### 11. Check-in тренера: без списания посещений
+POST {{baseUrl}}/api/visits/check-in
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-COACH-001"
+}
+
+### 12. Проверить служебный договор тренера: RemainingVisits = null, EndDateUtc = null
+GET {{baseUrl}}/api/contracts/eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee3
+Accept: application/json
+
+### 13. Checkout тренера
+POST {{baseUrl}}/api/visits/checkout
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-COACH-001"
+}
+
+### 14. Заморозить клиентский Basic договор на 7 дней
+POST {{baseUrl}}/api/contracts/eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1/freeze
+Content-Type: application/json
+
+{
+  "days": 7
+}
+
+### 15. Check-in по замороженному Basic договору: ожидаемый 400
+POST {{baseUrl}}/api/visits/check-in
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-CLIENT-001"
+}
+
+### 16. Разморозить Basic договор
+POST {{baseUrl}}/api/contracts/eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1/unfreeze
+Content-Type: application/json
+
+{}
+
+### 17. Проверить тренировку до записи: AvailableSlots = 2
+GET {{baseUrl}}/api/training-sessions/ffffffff-ffff-ffff-ffff-fffffffffff1
+Accept: application/json
+
+### 18. Попытка записать клиента Basic на групповую тренировку: ожидаемый 400
+POST {{baseUrl}}/api/training-bookings
+Content-Type: application/json
+
+{
+  "id": "99999999-9999-9999-9999-999999999991",
+  "clientId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1",
+  "trainingSessionId": "ffffffff-ffff-ffff-ffff-fffffffffff1"
+}
+
+### 19. Записать клиента Plus на групповую тренировку: AvailableSlots станет 1
+POST {{baseUrl}}/api/training-bookings
+Content-Type: application/json
+
+{
+  "id": "99999999-9999-9999-9999-999999999992",
+  "clientId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2",
+  "trainingSessionId": "ffffffff-ffff-ffff-ffff-fffffffffff1"
+}
+
+### 20. Проверить тренировку после записи: AvailableSlots = 1
+GET {{baseUrl}}/api/training-sessions/ffffffff-ffff-ffff-ffff-fffffffffff1
+Accept: application/json
+
+### 21. Отменить запись клиента Plus: AvailableSlots вернется на 2
+POST {{baseUrl}}/api/training-bookings/99999999-9999-9999-9999-999999999992/cancel
+Content-Type: application/json
+
+{}
+
+### 22. Проверить тренировку после отмены: AvailableSlots = 2
+GET {{baseUrl}}/api/training-sessions/ffffffff-ffff-ffff-ffff-fffffffffff1
+Accept: application/json
+
+### 23. Уволить тренера: служебный договор отменится, браслет заблокируется
+POST {{baseUrl}}/api/coaches/cccccccc-cccc-cccc-cccc-ccccccccccc1/dismiss
+Content-Type: application/json
+
+{}
+
+### 24. Check-in уволенного тренера: ожидаемый 400
+POST {{baseUrl}}/api/visits/check-in
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-COACH-001"
+}
+
+### 25. Пример 404
+GET {{baseUrl}}/api/clients/00000000-0000-0000-0000-000000000000
+Accept: application/json

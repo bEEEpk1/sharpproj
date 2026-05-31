@@ -1,0 +1,320 @@
+@baseUrl = http://localhost:5209
+
+### Root
+GET {{baseUrl}}/
+Accept: application/json
+
+### 1. Создать клиента Basic
+POST {{baseUrl}}/api/clients
+Content-Type: application/json
+
+{
+  "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1",
+  "lastName": "Иванов",
+  "firstName": "Иван",
+  "birthDate": "2002-03-15T00:00:00Z",
+  "gender": "Male",
+  "phone": "+79990000001",
+  "email": "ivan@example.com"
+}
+
+### 2. Создать клиента Plus
+POST {{baseUrl}}/api/clients
+Content-Type: application/json
+
+{
+  "id": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2",
+  "lastName": "Петрова",
+  "firstName": "Анна",
+  "birthDate": "2001-08-20T00:00:00Z",
+  "gender": "Female",
+  "phone": "+79990000002",
+  "email": "anna@example.com"
+}
+
+### 3. Создать тренера
+POST {{baseUrl}}/api/coaches
+Content-Type: application/json
+
+{
+  "id": "cccccccc-cccc-cccc-cccc-ccccccccccc1",
+  "lastName": "Смирнов",
+  "firstName": "Олег",
+  "specialization": "Functional Training",
+  "phone": "+79990000003",
+  "email": "coach@example.com"
+}
+
+### 4. Создать браслет клиента Basic
+POST {{baseUrl}}/api/bands
+Content-Type: application/json
+
+{
+  "id": "dddddddd-dddd-dddd-dddd-dddddddddd01",
+  "rfidUid": "DDX-CLIENT-001"
+}
+
+### 5. Создать браслет клиента Plus
+POST {{baseUrl}}/api/bands
+Content-Type: application/json
+
+{
+  "id": "dddddddd-dddd-dddd-dddd-dddddddddd02",
+  "rfidUid": "DDX-CLIENT-002"
+}
+
+### 6. Создать браслет тренера
+POST {{baseUrl}}/api/bands
+Content-Type: application/json
+
+{
+  "id": "dddddddd-dddd-dddd-dddd-dddddddddd03",
+  "rfidUid": "DDX-COACH-001"
+}
+
+### 7. Привязать браслет к клиенту Basic
+POST {{baseUrl}}/api/bands/dddddddd-dddd-dddd-dddd-dddddddddd01/assign
+Content-Type: application/json
+
+{
+  "holderType": "Client",
+  "holderId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1"
+}
+
+### 8. Привязать браслет к клиенту Plus
+POST {{baseUrl}}/api/bands/dddddddd-dddd-dddd-dddd-dddddddddd02/assign
+Content-Type: application/json
+
+{
+  "holderType": "Client",
+  "holderId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2"
+}
+
+### 9. Привязать браслет к тренеру
+POST {{baseUrl}}/api/bands/dddddddd-dddd-dddd-dddd-dddddddddd03/assign
+Content-Type: application/json
+
+{
+  "holderType": "Coach",
+  "holderId": "cccccccc-cccc-cccc-cccc-ccccccccccc1"
+}
+
+### 10. Тариф Basic 12 / 30 days
+POST {{baseUrl}}/api/subscription-plans
+Content-Type: application/json
+
+{
+  "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1",
+  "name": "Basic 12 / 30 days",
+  "planType": "Client",
+  "price": 2500,
+  "durationDays": 30,
+  "visitLimit": 12,
+  "allowsGroupTraining": false,
+  "description": "12 посещений клуба на 30 дней без групповых тренировок."
+}
+
+### 11. Тариф Unlimited Gym / 30 days
+POST {{baseUrl}}/api/subscription-plans
+Content-Type: application/json
+
+{
+  "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa2",
+  "name": "Unlimited Gym / 30 days",
+  "planType": "Client",
+  "price": 4500,
+  "durationDays": 30,
+  "visitLimit": null,
+  "allowsGroupTraining": false,
+  "description": "Безлимитное посещение тренажерного зала на 30 дней."
+}
+
+### 12. Тариф Unlimited Plus / 30 days
+POST {{baseUrl}}/api/subscription-plans
+Content-Type: application/json
+
+{
+  "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3",
+  "name": "Unlimited Plus / 30 days",
+  "planType": "Client",
+  "price": 6500,
+  "durationDays": 30,
+  "visitLimit": null,
+  "allowsGroupTraining": true,
+  "description": "Безлимитный зал и групповые тренировки на 30 дней."
+}
+
+### 13. Служебный тариф Staff Unlimited
+POST {{baseUrl}}/api/subscription-plans
+Content-Type: application/json
+
+{
+  "id": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa4",
+  "name": "Staff Unlimited",
+  "planType": "Staff",
+  "price": 0,
+  "durationDays": null,
+  "visitLimit": null,
+  "allowsGroupTraining": false,
+  "description": "Бессрочный служебный доступ тренера."
+}
+
+### 14. Оформить Basic клиенту
+POST {{baseUrl}}/api/contracts
+Content-Type: application/json
+
+{
+  "id": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1",
+  "holderType": "Client",
+  "holderId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1",
+  "planId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa1",
+  "startDateUtc": "2026-05-28T00:00:00Z"
+}
+
+### 15. Оформить Unlimited Plus второму клиенту
+POST {{baseUrl}}/api/contracts
+Content-Type: application/json
+
+{
+  "id": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee2",
+  "holderType": "Client",
+  "holderId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2",
+  "planId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa3",
+  "startDateUtc": "2026-05-28T00:00:00Z"
+}
+
+### 16. Оформить Staff Unlimited тренеру
+POST {{baseUrl}}/api/contracts
+Content-Type: application/json
+
+{
+  "id": "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee3",
+  "holderType": "Coach",
+  "holderId": "cccccccc-cccc-cccc-cccc-ccccccccccc1",
+  "planId": "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaa4",
+  "startDateUtc": "2026-05-28T00:00:00Z"
+}
+
+### 17. Check-in клиента Basic: RemainingVisits станет 11
+POST {{baseUrl}}/api/visits/check-in
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-CLIENT-001"
+}
+
+### 18. Повторный check-in клиента Basic без checkout: ожидаемый 400
+POST {{baseUrl}}/api/visits/check-in
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-CLIENT-001"
+}
+
+### 19. Checkout клиента Basic
+POST {{baseUrl}}/api/visits/checkout
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-CLIENT-001"
+}
+
+### 20. Check-in тренера: без списания посещений
+POST {{baseUrl}}/api/visits/check-in
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-COACH-001"
+}
+
+### 21. Checkout тренера
+POST {{baseUrl}}/api/visits/checkout
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-COACH-001"
+}
+
+### 22. Заморозить клиентский Basic договор на 7 дней
+POST {{baseUrl}}/api/contracts/eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1/freeze
+Content-Type: application/json
+
+{
+  "days": 7
+}
+
+### 23. Check-in по замороженному Basic договору: ожидаемый 400
+POST {{baseUrl}}/api/visits/check-in
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-CLIENT-001"
+}
+
+### 24. Разморозить Basic договор
+POST {{baseUrl}}/api/contracts/eeeeeeee-eeee-eeee-eeee-eeeeeeeeeee1/unfreeze
+Content-Type: application/json
+
+{}
+
+### 25. Создать групповую тренировку
+POST {{baseUrl}}/api/training-sessions
+Content-Type: application/json
+
+{
+  "id": "ffffffff-ffff-ffff-ffff-fffffffffff1",
+  "coachId": "cccccccc-cccc-cccc-cccc-ccccccccccc1",
+  "name": "Functional Morning",
+  "trainingType": "Functional",
+  "startsAtUtc": "2026-06-05T10:00:00Z",
+  "durationMinutes": 60,
+  "capacity": 2
+}
+
+### 26. Попытка записать клиента Basic на групповую тренировку: ожидаемый 400
+POST {{baseUrl}}/api/training-bookings
+Content-Type: application/json
+
+{
+  "id": "99999999-9999-9999-9999-999999999991",
+  "clientId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb1",
+  "trainingSessionId": "ffffffff-ffff-ffff-ffff-fffffffffff1"
+}
+
+### 27. Записать клиента Plus на групповую тренировку: AvailableSlots станет 1
+POST {{baseUrl}}/api/training-bookings
+Content-Type: application/json
+
+{
+  "id": "99999999-9999-9999-9999-999999999992",
+  "clientId": "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbb2",
+  "trainingSessionId": "ffffffff-ffff-ffff-ffff-fffffffffff1"
+}
+
+### 28. Проверить тренировку после записи
+GET {{baseUrl}}/api/training-sessions/ffffffff-ffff-ffff-ffff-fffffffffff1
+Accept: application/json
+
+### 29. Отменить запись клиента Plus: AvailableSlots вернется на 2
+POST {{baseUrl}}/api/training-bookings/99999999-9999-9999-9999-999999999992/cancel
+Content-Type: application/json
+
+{}
+
+### 30. Уволить тренера: служебный договор отменится, браслет заблокируется
+POST {{baseUrl}}/api/coaches/cccccccc-cccc-cccc-cccc-ccccccccccc1/dismiss
+Content-Type: application/json
+
+{}
+
+### 31. Check-in уволенного тренера: ожидаемый 400
+POST {{baseUrl}}/api/visits/check-in
+Content-Type: application/json
+
+{
+  "rfidUid": "DDX-COACH-001"
+}
+
+### 32. Пример 404
+GET {{baseUrl}}/api/clients/00000000-0000-0000-0000-000000000000
+Accept: application/json

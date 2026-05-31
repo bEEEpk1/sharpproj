@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: postgres:17
+    container_name: rut-fitness-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: rut_fitness_club_db_dev
+    ports:
+      - "5440:5432"
+
+  app:
+    build: .
+    container_name: rut-fitness-app
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5209
+      ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=rut_fitness_club_db_dev;Username=postgres;Password=postgres
+    ports:
+      - "5209:5209"
+    depends_on:
+      - postgres
